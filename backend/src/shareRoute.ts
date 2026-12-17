@@ -3,7 +3,6 @@ import {createRequire} from 'node:module';
 import {dirname} from 'node:path';
 import {readFile} from 'node:fs/promises';
 import {Router} from 'express';
-import {compile, optimize} from '@tailwindcss/node';
 import {z} from 'zod';
 import {estimate} from './services/costEngine.js';
 import {readReport} from './services/leads.js';
@@ -17,7 +16,9 @@ const reportFont = require.resolve('@fontsource-variable/inter/files/inter-latin
 let compiledStylesheet: Promise<string> | undefined;
 
 function reportStyles() {
+  if (process.env.VERCEL) return readFile(new URL('./report.css', import.meta.url), 'utf8');
   compiledStylesheet ??= readFile(stylesheet, 'utf8').then(async source => {
+    const {compile, optimize} = await import('@tailwindcss/node');
     const compiler = await compile(source, {base: dirname(stylesheet), from: stylesheet, onDependency() {}});
     return optimize(compiler.build([]), {minify: true}).code;
   }).catch(error => {

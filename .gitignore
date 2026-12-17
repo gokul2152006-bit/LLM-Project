@@ -4,5 +4,6 @@ dist/
 .env.*
 !.env.example
 coverage/
+.vercel/
 .tokenwise-data/
 *.log

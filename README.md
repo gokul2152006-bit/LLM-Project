@@ -4,7 +4,7 @@ TokenWise helps engineering leads and founders estimate monthly LLM API spend an
 
 ## Demo and screenshots
 
-- **Deployed app:** Pending a verified public deployment URL.
+- **Deployed app:** [TokenWise on Vercel](https://frontend-one-flax-42.vercel.app/)
 - **Demo video:** Pending a recorded and hosted demo link.
 
 | Landing page | Workload editor | Results dashboard |
@@ -40,6 +40,16 @@ Set these in the backend environment. See [the example file](backend/.env.exampl
 | `SPOT_CHECK_ENABLED`, provider API keys | Optional live comparison. Configure only the providers to be used. |
 
 ### Deploy
+
+#### Vercel
+
+Create two Vercel projects with root directories `backend` and `frontend`. The backend uses the Express preset and exports its serverless entry from `backend/app.mjs`. The frontend uses Vite and forwards API, report, and unsubscribe requests to the HTTPS origin in its `TOKENWISE_API_ORIGIN` project variable.
+
+Set the backend's MongoDB and provider variables in Vercel's project environment. Set `PUBLIC_APP_URL` to the frontend production origin so report links use the public website. Deploy again after changing project settings. Verify `/api/health` and `/api/models` through the frontend origin, then create a report and exercise the email flow.
+
+The local price-alert timer requires a long-lived server process. Vercel's request-driven entry does not start that timer. Scheduled price-change emails require a separate scheduled job.
+
+#### Reverse proxy on a VM or container
 
 Build each app with `npm run build --prefix frontend` and `npm run build --prefix backend` after installing from the lockfiles. Serve `frontend/dist` as static files and run `npm run start --prefix backend` on the same VM or container network namespace as the reverse proxy. Express currently listens on loopback. Forward `/api/*`, `/reports/*`, and `/price-alerts/*` to Express before applying the frontend HTML fallback. Serve the static logo and widget script from the frontend. Configure TLS, point `PUBLIC_APP_URL` at that HTTPS origin, and set trusted proxy boundaries before relying on per-client-IP throttles. Verify report links and email with a test submission on the deployed URL.
 
