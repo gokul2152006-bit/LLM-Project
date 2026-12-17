@@ -4,8 +4,8 @@ TokenWise helps engineering leads and founders estimate monthly LLM API spend an
 
 ## Demo and screenshots
 
-- **Deployed app:** [TokenWise on Vercel](https://frontend-one-flax-42.vercel.app/)
-- **Demo video:** Pending a recorded and hosted demo link.
+- **Deployed app:** [TokenWise on Vercel](https://tokenwise-cost-optimizer.vercel.app/)
+- **Demo video:** [Watch the 40-second calculator walkthrough](https://tokenwise-cost-optimizer.vercel.app/tokenwise-demo.mp4). It shows the landing page, sample workload, results dashboard, and embedded calculator.
 
 | Landing page | Workload editor | Results dashboard |
 | --- | --- | --- |
