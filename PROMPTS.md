@@ -37,3 +37,8 @@ Gemini receives the [JSON response schema](backend/src/validators/intake.ts). Zo
 The intake uses Gemini 3.1 Flash-Lite with one candidate, minimal thinking, a 12-second provider timeout, and no tools. An unknown field becomes a blank input. For example, “long system prompt” gives no defensible token count, and “GPT-4-class” gives no exact catalog model.
 
 The first live request was rejected because the nested array bounds, numeric ranges, and enums made the provider schema too complex. After simplifying it, Gemini wrote explanations in the inferred array and substituted a newer model for a vague model family. The revised prompt includes an example with a blank model, and the provider schema constrains inferred entries to field names. Zod enforces the detailed restrictions on the server. Tests also cover malformed and truncated JSON, invented model IDs, string-typed counts, out-of-range percentages, and invalid inferred markers.
+
+
+## Optional live spot-check
+
+The complete prompt for each model is the exact visitor-supplied prompt after validation and trimming. The server sends it as the sole user input to both the current and estimate-selected model. There is no application system prompt and no structured JSON schema for their free-text answers. See [the spot-check provider adapters](backend/src/services/spotCheck.ts) for request options and the output cap. This comparison does not recalculate cost or select its own recommendation.

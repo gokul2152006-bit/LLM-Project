@@ -1,5 +1,6 @@
 import {useEffect, useState} from 'react';
 import CostEstimate from './CostEstimate';
+import SiteHeader from './SiteHeader';
 import type {Estimate} from './CostEstimate';
 
 export default function SavedReport({id}: {id: string}) {
@@ -26,7 +27,7 @@ export default function SavedReport({id}: {id: string}) {
 
   return (
     <>
-      <header><strong>TokenWise</strong></header>
+      <SiteHeader results={Boolean(report)} />
       <main>{report ? <CostEstimate result={report} /> : <p role="status">{error || 'Loading report…'}</p>}</main>
     </>
   );

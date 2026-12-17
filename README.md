@@ -1,15 +1,55 @@
-# TokenWise — MERN starter
-A proposed LLM cost estimator for engineers and founders. This is an initial scaffold, NOT a submission-ready application.
+# TokenWise | LLM Cost Optimizer
 
-## Windows / VS Code
-Install Node 22 LTS and Git. Extract ZIP, open this folder in VS Code. In terminal 1: `cd backend`, `npm install`, `Copy-Item .env.example .env`, `npm run dev`. In terminal 2: `cd frontend`, `npm install`, `npm run dev`. Open http://localhost:5174 and http://localhost:5002/api/health. No database or paid key needed for initial UI. To connect MongoDB Atlas, create your own cluster/database user, allow your IP, put connection string in backend/.env and restart. Never use company ERP credentials. Commit generated lockfiles and switch CI to npm ci.
+TokenWise helps engineering leads and founders estimate monthly LLM API spend and compare model changes, caching, batching, routing, and committed capacity. It turns workload data into a deterministic cost report that users can share or receive by email.
 
-## Decisions (initial, review yourself)
-1. React/Vite for familiarity and fast local iteration.
-2. Express for separate testable API boundaries.
-3. MongoDB per requested MERN stack; PDF names other databases, so acceptance is uncertain. Safest alternative is Supabase PostgreSQL.
-4. TypeScript and Zod for typed boundaries.
-5. AI disabled until shared atomic budget and validation exist; deterministic math independent of AI.
+## Demo and screenshots
+
+- **Deployed app:** Pending a verified public deployment URL.
+- **Demo video:** Pending a recorded and hosted demo link.
+
+| Landing page | Workload editor | Results dashboard |
+| --- | --- | --- |
+| ![TokenWise landing page](docs/screenshots/landing.png) | ![Workload editor with manual entry controls](docs/screenshots/workload.png) | ![Results from a sample workload calculated locally](docs/screenshots/results.png) |
+
+The [embedded calculator screenshot](docs/screenshots/widget.png) shows the optional widget.
+
+## Quick start
+
+Use Node.js 22 LTS and npm. From the repository root on Windows:
+
+```powershell
+npm ci --prefix backend
+npm ci --prefix frontend
+Copy-Item backend/.env.example backend/.env
+```
+
+Start `npm run dev --prefix backend` and `npm run dev --prefix frontend` in separate terminals. Open [TokenWise locally](http://localhost:5174). The manual estimator works without provider keys or MongoDB. MongoDB is needed for persisted reports, leads, and shared abuse counters. Keep the environment file local.
+
+### Environment variables
+
+Set these in the backend environment. See [the example file](backend/.env.example) for the complete list and defaults.
+
+| Settings | Use |
+| --- | --- |
+| `PORT`, `PUBLIC_APP_URL` | API port and the public HTTPS origin used in report URLs. |
+| `MONGODB_URI`, `RATE_LIMIT_SECRET` | Persistent app database and stable server secret for keyed IP hashes. |
+| `AI_INTAKE_ENABLED`, `GEMINI_API_KEY` | Enable Gemini extraction when MongoDB quotas are available. |
+| `EMAIL_ENABLED`, `RESEND_API_KEY`, `EMAIL_FROM` | Enable report email with a sender on a verified Resend domain. |
+| `METERLINE_BOOKING_URL` | Optional HTTPS destination for high-savings results. |
+| `PRICE_ALERTS_ENABLED` | Enable the background price-revision worker. Requires configured email and MongoDB. |
+| `SPOT_CHECK_ENABLED`, provider API keys | Optional live comparison. Configure only the providers to be used. |
+
+### Deploy
+
+Build each app with `npm run build --prefix frontend` and `npm run build --prefix backend` after installing from the lockfiles. Serve `frontend/dist` as static files and run `npm run start --prefix backend` on the same VM or container network namespace as the reverse proxy. Express currently listens on loopback. Forward `/api/*`, `/reports/*`, and `/price-alerts/*` to Express before applying the frontend HTML fallback. Serve the static logo and widget script from the frontend. Configure TLS, point `PUBLIC_APP_URL` at that HTTPS origin, and set trusted proxy boundaries before relying on per-client-IP throttles. Verify report links and email with a test submission on the deployed URL.
+
+## Decisions
+
+1. **Deterministic costs.** Published rates and explicit discount order make calculations reproducible. Keeping the catalog current requires manual source checks.
+2. **AI assistance with review.** Gemini reduces data-entry work, and the editable form keeps users in control when fields are ambiguous. Review adds a step before estimation.
+3. **Static client with server-rendered share pages.** Vite keeps the editor simple to ship, while Express gives crawlers complete metadata. This requires coordination between frontend assets and API routes.
+4. **Separate private leads and public snapshots.** Sharing works without an email, and contact data stays in a private collection. Creating and emailing a report involves separate persistence and delivery steps.
+5. **Shared MongoDB quota reservations.** Atomic reservations bound aggregate intake and spot-check cost across server instances. Keeping failed reservations can use the daily allowance before the provider has billed that much. MongoDB was requested for this build and needs acceptance against the assignment's listed storage options.
 
 ## Workload input
 
@@ -55,5 +95,10 @@ To enable intake, set `AI_INTAKE_ENABLED=true`, `GEMINI_API_KEY`, and `MONGODB_U
 
 The API accepts up to 3,000 characters, allows four attempts per IP per minute, and atomically reserves against a $5 UTC-day budget before generating an answer. Gemini Count Tokens measures the full request. The reservation includes input overhead and the configured output limit, including thinking. Reservations are kept for failed or timed-out calls because usage may still be billed. The manual form remains available when AI is off, the quota store is unavailable, or a limit is reached. [Gemini model limits](https://aistudio.google.com/docs/models/gemini-3.1-flash-lite) · [Gemini pricing](https://aistudio.google.com/docs/pricing#gemini-3.1-flash-lite)
 
-## Before submission
-Add three actual screenshots, demo video link, live URL, production setup and final decisions. See ROADMAP.md. No deployment or dependency installation verified here.
+## Bonus features
+
+- **Live spot-check.** Set `SPOT_CHECK_ENABLED=true` and configure server API keys for both models in a comparison. Keys use the names in `backend/.env.example`. The API picks the replacement or routing model from the deterministic estimate, sends the same prompt to both providers without tools, and keeps the prompt and answers out of TokenWise storage. It allows 1,200 UTF-8 bytes, up to 512 generated tokens per provider request, one comparison per IP every 15 minutes, and a conservative 50¢ reservation for the pair against the same $5 UTC-day ledger as intake. It makes no provider request if throttled or if a key is missing.
+- **Usage CSV.** Export OpenAI or Anthropic usage grouped by model, then upload a CSV of up to 1 MB. Use model, input tokens, output tokens, and request count columns. For a single-model export without request counts, enter the count separately. The importer computes weighted token averages and scales request volume to a 30-day month using the days you enter. It skips models outside the catalog, leaves existing rows in place, and keeps the original CSV out of storage. Review the imported task, quality, cache, and batch defaults before calculating. [OpenAI usage exports](https://help.openai.com/en/articles/10478918-reviewing-api-usage-and-costs) · [Anthropic usage exports](https://support.claude.com/en/articles/9534590-cost-and-usage-reporting-in-the-claude-console)
+- **Price-change alerts.** Set `PRICE_ALERTS_ENABLED=true` with working email configuration and MongoDB. When verified rates in `backend/src/services/costCatalog.ts` change and the new build runs, the worker recalculates opted-in workloads. It sends an email only when the displayed monthly savings changes and includes an updated report and an unsubscribe link. The worker runs on startup and hourly. Historical signups without workload inputs need to opt in again from a new estimate. Route `/price-alerts/*` to the backend in deployment. The worker uses catalog revisions as its trigger, so upstream prices need to be verified and published to the catalog.
+- **Embeddable calculator.** Add `<script async src="https://YOUR-DEPLOYED-HOST/widget.js"></script>` to a post. It creates a self-contained calculator without lead forms. Serve `/embed` through the frontend fallback, keep `/api/*` on the app origin, and allow framing for the embed route on your host.
+- **Launch copy.** [Launch post draft](LAUNCH_POST.md) includes a placeholder for the deployed URL.

@@ -113,6 +113,10 @@ describe('Resend report email', () => {
     expect(sent?.headers).toMatchObject({'Idempotency-Key': `tokenwise-report/${reportId}`});
     expect(JSON.parse(String(sent?.body))).toMatchObject({to: [contact.email], text: expect.stringContaining(`https://tokenwise.example.test/reports/${reportId}`)});
     request.mockResolvedValueOnce(new Response(null, {status: 403}));
-    await expect(sendReportEmail(contact.email, reportId, request)).resolves.toBe('failed');
+    await expect(sendReportEmail(contact.email, reportId, request)).resolves.toBe('provider-restricted');
+    request.mockResolvedValueOnce(Response.json({message: 'The example.com domain is not verified.'}, {status: 403}));
+    await expect(sendReportEmail(contact.email, reportId, request)).resolves.toBe('sender-unverified');
+    request.mockResolvedValueOnce(Response.json({message: 'You can only send testing emails to your own email address.'}, {status: 403}));
+    await expect(sendReportEmail(contact.email, reportId, request)).resolves.toBe('test-recipient-only');
   });
 });

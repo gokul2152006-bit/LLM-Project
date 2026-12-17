@@ -1,11 +1,31 @@
 import {fileURLToPath} from 'node:url';
+import {createRequire} from 'node:module';
+import {dirname} from 'node:path';
+import {readFile} from 'node:fs/promises';
 import {Router} from 'express';
+import {compile, optimize} from '@tailwindcss/node';
 import {z} from 'zod';
 import {estimate} from './services/costEngine.js';
 import {readReport} from './services/leads.js';
 import {reservePublicReport, savePublicReport} from './services/publicReports.js';
 import {publicAppOrigin, renderReportCard, renderReportPage} from './services/reportPresentation.js';
 import {workloadSubmissionSchema} from './validators/workload.js';
+
+const stylesheet = fileURLToPath(new URL('../public/report.css', import.meta.url));
+const require = createRequire(import.meta.url);
+const reportFont = require.resolve('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2');
+let compiledStylesheet: Promise<string> | undefined;
+
+function reportStyles() {
+  compiledStylesheet ??= readFile(stylesheet, 'utf8').then(async source => {
+    const compiler = await compile(source, {base: dirname(stylesheet), from: stylesheet, onDependency() {}});
+    return optimize(compiler.build([]), {minify: true}).code;
+  }).catch(error => {
+    compiledStylesheet = undefined;
+    throw error;
+  });
+  return compiledStylesheet;
+}
 
 export function createShareRouter(deps = {reservePublicReport, savePublicReport, readReport}) {
   const router = Router();
@@ -37,11 +57,18 @@ export function createShareRouter(deps = {reservePublicReport, savePublicReport,
     }
   });
 
-  router.get('/reports/report.css', (_req, res) => {
-    res.sendFile(fileURLToPath(new URL('../public/report.css', import.meta.url)));
+  router.get('/reports/report.css', async (_req, res, next) => {
+    try {
+      res.set('Cache-Control', 'public, max-age=300').type('css').send(await reportStyles());
+    } catch (error) {
+      next(error);
+    }
   });
   router.get('/reports/share.js', (_req, res) => {
     res.sendFile(fileURLToPath(new URL('../public/share.js', import.meta.url)));
+  });
+  router.get('/reports/fonts/inter.woff2', (_req, res) => {
+    res.sendFile(reportFont, {maxAge: '1d'});
   });
 
   router.get(['/reports/:id/og.png', '/reports/:id'], async (req, res) => {

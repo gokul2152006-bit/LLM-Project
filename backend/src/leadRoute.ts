@@ -51,7 +51,9 @@ export function createLeadRouter(
           : await deps.sendReportEmail(saved.email, saved.reportId);
         if (emailStatus === 'accepted') await deps.markReportEmailAccepted(saved._id).catch(() => undefined);
       }
-      res.json({saved: true, reportPath: `/reports/${saved.sharedReportId ?? saved.reportId}`, emailStatus});
+      res.json({saved: true, reportPath: `/reports/${saved.sharedReportId ?? saved.reportId}`, emailStatus,
+        ...((input.data.priceAlerts || input.data.kind === 'price-drop') ? {priceAlertsSubscribed: saved.priceWatch?.active === true} : {}),
+      });
     } catch {
       res.status(503).json({error: 'Could not save this report right now. Please try again.'});
     }

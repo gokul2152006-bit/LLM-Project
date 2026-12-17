@@ -3,7 +3,7 @@ import {Resvg} from '@resvg/resvg-js';
 import type {Report} from './leads.js';
 
 const require = createRequire(import.meta.url);
-const font = require.resolve('@expo-google-fonts/inter/700Bold/Inter_700Bold.ttf');
+const font = require.resolve('@expo-google-fonts/ibm-plex-sans/700Bold/IBMPlexSans_700Bold.ttf');
 const usd = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD'});
 const compactUsd = new Intl.NumberFormat('en-US', {
   style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: 2,
@@ -94,7 +94,7 @@ export function renderReportPage(report: Report, id: string, origin: string) {
 <script src="/reports/share.js" defer></script>
 </head>
 <body>
-<header><a href="/">TokenWise</a></header>
+<header><div><a href="/"><img src="/tokenwise-logo.png" alt="TokenWise home" width="648" height="216"></a></div></header>
 <main>
 <section class="hero">
 <h1>LLM cost report</h1>
@@ -129,18 +129,18 @@ export function renderReportCard(report: Report): Buffer {
     : 'Published pricing is unavailable for these workloads.';
   const size = headline.length > 10 ? 82 : 112;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-    <rect width="1200" height="630" fill="#113B36"/>
-    <rect x="48" y="45" width="1104" height="540" rx="32" fill="#174841" stroke="#6BABA0" stroke-width="2"/>
-    <rect x="82" y="104" width="12" height="34" rx="6" fill="#8EF0C6"/>
-    <g font-family="Inter" font-weight="700">
-      <text x="110" y="132" font-size="34" fill="#F2FFF9">TokenWise</text>
-      <text x="90" y="265" font-size="35" fill="#D3F6E7">${escape(label)}</text>
-      <text x="83" y="395" font-size="${size}" fill="#9CF0C9">${escape(headline)}</text>
-      <path d="M90 444H1095" stroke="#6BABA0" stroke-width="2"/>
-      <text x="90" y="492" font-size="28" fill="#F2FFF9">${escape(bottom)}</text>
-      <text x="90" y="543" font-size="23" fill="#C0E0D7">${escape(info.coverage)}</text>
+    <rect width="1200" height="630" fill="#f8f7f3"/>
+    <rect x="48" y="45" width="1104" height="540" rx="14" fill="#ffffff" stroke="#d6d3d1" stroke-width="2"/>
+    <rect x="82" y="104" width="12" height="34" rx="6" fill="#65303c"/>
+    <g font-family="IBM Plex Sans" font-weight="700">
+      <text x="110" y="132" font-size="34" fill="#24211e">TokenWise</text>
+      <text x="90" y="265" font-size="35" fill="#44403c">${escape(label)}</text>
+      <text x="83" y="395" font-size="${size}" fill="#65303c">${escape(headline)}</text>
+      <path d="M90 444H1095" stroke="#d6d3d1" stroke-width="2"/>
+      <text x="90" y="492" font-size="28" fill="#24211e">${escape(bottom)}</text>
+      <text x="90" y="543" font-size="23" fill="#57534e">${escape(info.coverage)}</text>
     </g></svg>`;
-  return new Resvg(svg, {font: {fontFiles: [font], loadSystemFonts: false, defaultFontFamily: 'Inter'}}).render().asPng();
+  return new Resvg(svg, {font: {fontFiles: [font], loadSystemFonts: false, defaultFontFamily: 'IBM Plex Sans'}}).render().asPng();
 }
 
 function amountForCard(amount: number) {

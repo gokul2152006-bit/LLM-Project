@@ -33,6 +33,12 @@ export async function savePublicReport(workloads: Workloads, report: Report) {
   return id;
 }
 
+export async function savePriceAlertReport(id: string, workloads: Workloads, report: Report) {
+  await publicReports().updateOne({_id: id}, {$setOnInsert: {
+    workloadKey: fingerprint(workloads), report, createdAt: new Date(),
+  }}, {upsert: true, writeConcern: {w: 'majority'}});
+}
+
 export async function findPublicReport(id: string) {
   const record = await publicReports().findOne({_id: id}, {projection: {_id: 0, report: 1}, maxTimeMS: 3000});
   return record?.report ?? null;

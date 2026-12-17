@@ -1,25 +1,62 @@
-:root { color: #153b35; background: #eff5f2; font: 17px/1.55 system-ui, sans-serif; }
-* { box-sizing: border-box; }
-body { margin: 0; }
-header { background: #123b36; padding: 16px max(20px, calc((100vw - 1000px) / 2)); }
-header a { color: white; text-decoration: none; font-weight: 750; }
-main { max-width: 1040px; margin: auto; padding: 24px 20px; }
-section { background: white; border: 1px solid #d4e2dc; border-radius: 18px; margin-bottom: 18px; padding: clamp(16px, 4vw, 30px); }
-h1 { font-size: clamp(2rem, 6vw, 3.5rem); line-height: 1.1; letter-spacing: -.045em; }
-h1, h2, h3 { margin: 0 0 8px; }
-p, dl { margin: 0 0 12px; }
-.muted, footer { color: #48645e; }
-.totals, .line-numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 10px; margin: 20px 0; }
-.totals div, .line-numbers div { background: #edf6f2; border-radius: 10px; padding: 12px; }
-.totals div:last-child { background: #146657; color: #fff; }
-dt { font-size: .85rem; font-weight: 650; }
-dd { margin: 0; font-size: 1.15rem; font-weight: 740; overflow-wrap: anywhere; }
-.totals dd { font-size: clamp(1.35rem, 3.5vw, 2.1rem); }
-.cta, button { display: inline-block; padding: 9px 14px; background: #146657; color: #fff; border: 1px solid transparent; border-radius: 8px; text-decoration: none; font: inherit; font-weight: 700; cursor: pointer; }
-button[hidden] { display: none; }
-a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid #a35c00; outline-offset: 3px; }
-article { border-top: 1px solid #d4e2dc; padding-top: 14px; margin-top: 14px; }
-.lever-list div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-top: 1px solid #d4e2dc; padding: 5px 0; }
-.share label { display: block; font-weight: 650; }
-.share div { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
-input { flex: 1 1 240px; min-width: 0; font: inherit; color: inherit; padding: 8px; border: 1px solid #879e95; border-radius: 6px; }
+@import "tailwindcss" source(none);
+
+@theme {
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --color-paper: #f8f7f3;
+  --color-ink: #24211e;
+  --color-brand-50: #faf4f5;
+  --color-brand-100: #f2e6e8;
+  --color-brand-200: #e1cbd0;
+  --color-brand-300: #d0a9b2;
+  --color-brand-600: #783845;
+  --color-brand-700: #65303c;
+  --color-brand-800: #512530;
+  --color-brand-900: #43212a;
+  --color-brand-950: #32191f;
+}
+
+@font-face { font-family: "Inter Variable"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("/reports/fonts/inter.woff2") format("woff2"); }
+
+@layer base {
+  body { @apply min-w-0 bg-paper font-sans leading-relaxed text-stone-800 antialiased; }
+  header { @apply border-b border-stone-200 bg-white px-4 py-3 sm:px-8; }
+  header > div { @apply mx-auto max-w-[76rem]; }
+  header > a { @apply block w-fit rounded-md; }
+  header img { @apply h-auto w-44 rounded-md sm:w-52; }
+  main { @apply mx-auto max-w-7xl space-y-5 px-4 py-5 sm:px-8 sm:py-8; }
+  section { @apply rounded-lg border border-stone-200 bg-white p-4 shadow-sm sm:p-7; }
+  h1 { @apply text-3xl font-semibold leading-tight tracking-tight text-stone-950 sm:text-5xl; }
+  h2 { @apply text-xl font-semibold tracking-tight text-stone-950 sm:text-2xl; }
+  h3 { @apply text-lg font-bold tracking-tight text-stone-950; }
+  p { @apply mt-2; }
+  button { @apply inline-flex min-h-11 cursor-pointer items-center rounded-lg bg-brand-700 px-4 py-2 text-sm font-bold text-white hover:bg-brand-800; }
+  button[hidden] { display: none; }
+  a:focus-visible, button:focus-visible, input:focus-visible { @apply outline-2 outline-offset-3 outline-brand-700; }
+  footer { @apply pb-4 text-sm text-stone-600; }
+}
+@layer components {
+  .hero { @apply overflow-hidden rounded-xl border-stone-200 border-t-4 border-t-brand-700 bg-white text-ink; }
+  .hero p { @apply mt-3 max-w-2xl text-stone-600; }
+  .hero :focus-visible { @apply outline-brand-700; }
+  .totals, .line-numbers { @apply my-5 grid gap-3 sm:grid-cols-3; }
+  .totals > div, .line-numbers > div { @apply min-w-0 rounded-xl p-3 sm:p-4; }
+  .totals > div { @apply border border-stone-200 bg-paper; }
+  .totals > div:last-child { @apply border-brand-200 bg-brand-50 text-brand-900; }
+  .line-numbers > div { @apply bg-stone-50; }
+  .line-numbers > div:last-child { @apply bg-brand-50 text-brand-900; }
+  dt { @apply text-sm font-semibold; }
+  dd { @apply mt-1 break-words text-lg font-bold tabular-nums; }
+  .totals dd { @apply text-2xl tracking-tight sm:text-3xl; }
+  .cta { @apply mt-3 inline-flex min-h-11 items-center rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800; }
+  article { @apply mt-4 border-t border-stone-200 pt-4; }
+  .muted { @apply text-sm text-stone-600; }
+  .lever-list { @apply mt-4; }
+  .lever-list > div { @apply flex flex-wrap items-baseline justify-between gap-3 border-b border-stone-200 py-2 last:border-0; }
+  .share label { @apply mt-3 block text-sm font-semibold text-stone-700; }
+  .share > div { @apply mt-1 flex flex-wrap gap-2; }
+  .share p { @apply mt-3 text-sm text-stone-600; }
+  .share input { @apply min-h-11 min-w-0 flex-[1_1_220px] rounded-lg border border-stone-300 bg-white px-3 py-2 text-base text-stone-950; }
+  .standalone { @apply max-w-3xl; }
+  .standalone form { @apply mt-4; }
+  .standalone section > a { @apply mt-4 inline-block font-semibold text-brand-800 underline; }
+}

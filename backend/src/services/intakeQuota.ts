@@ -31,13 +31,15 @@ export async function incrementQuota(id: string, expiresAt: Date, amount: number
   return result.modifiedCount === 1;
 }
 
+export async function reserveDailyAi(reservationCents: number) {
+  if (!Number.isSafeInteger(reservationCents) || reservationCents <= 0) throw new Error('Invalid intake reservation');
+  const day = Math.floor(Date.now() / dayMs);
+  return incrementQuota(`day:${day}`, new Date((day + 2) * dayMs), reservationCents, dailyLimitCents);
+}
+
 export async function reserveIntake(ip: string, now: number, estimateCents: () => Promise<number>): Promise<'allowed' | 'ip' | 'budget'> {
   const window = Math.floor(now / intakeWindowMs);
   const ipKey = createHash('sha256').update(ip).digest('hex');
   if (!await incrementQuota(`ip-minute:${window}:${ipKey}`, new Date((window + 2) * intakeWindowMs), 1, 4)) return 'ip';
-  const reservationCents = await estimateCents();
-  if (!Number.isSafeInteger(reservationCents) || reservationCents <= 0) throw new Error('Invalid intake reservation');
-  const day = Math.floor(Date.now() / dayMs);
-  if (!await incrementQuota(`day:${day}`, new Date((day + 2) * dayMs), reservationCents, dailyLimitCents)) return 'budget';
-  return 'allowed';
+  return await reserveDailyAi(await estimateCents()) ? 'allowed' : 'budget';
 }

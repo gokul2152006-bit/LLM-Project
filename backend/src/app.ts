@@ -7,6 +7,7 @@ import {createIntakeRouter} from './intakeRoute.js';
 import {createResultsRouter} from './resultsRoute.js';
 import {createLeadRouter} from './leadRoute.js';
 import {createShareRouter} from './shareRoute.js';
+import {createBonusRouter, createPriceUnsubscribeRouter} from './bonusRoute.js';
 import {estimate} from './services/costEngine.js';
 import {workloadSubmissionSchema} from './validators/workload.js';
 export const app=express();
@@ -29,6 +30,8 @@ app.post(['/api/workloads/validate', '/api/estimate'], (req, res) => {
 app.use('/api', createIntakeRouter());
 app.use('/api', createResultsRouter());
 app.use('/api', createLeadRouter());
+app.use('/api', createBonusRouter());
+app.use(createPriceUnsubscribeRouter());
 app.use(createShareRouter());
 app.use('/api', (_req, res) => res.status(404).json({error: 'Endpoint not found.'}));
 

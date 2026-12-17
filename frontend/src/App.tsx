@@ -1,6 +1,8 @@
 import {useEffect, useLayoutEffect, useState} from 'react';
 import type {FormEvent} from 'react';
 import Intake from './Intake';
+import UsageImport from './UsageImport';
+import SiteHeader from './SiteHeader';
 import CostEstimate from './CostEstimate';
 import type {Estimate} from './CostEstimate';
 import {blank, fromSuggestion, isUntouched, maxWorkloads, numberFields, restore, storageKey, workloadPayload} from './workloadDraft';
@@ -134,7 +136,7 @@ export default function App() {
   if (estimate) {
     return (
       <>
-        <header><strong>TokenWise</strong></header>
+        <SiteHeader results />
         <main>
           <CostEstimate result={estimate} workloads={workloadPayload(rows)} onEdit={() => {
             setEstimate(undefined);
@@ -147,18 +149,37 @@ export default function App() {
 
   return (
     <>
-      <header><strong>TokenWise</strong></header>
+      <SiteHeader />
       <main>
-        <section className="hero">
-          <h1>Map your LLM workloads</h1>
-          <p>Capture the models you use, how many requests you send, and how much of your traffic could use caching or batch processing.</p>
-          <a href="#calculator">Start your workload ↓</a>
+        <section className="landing-hero" aria-labelledby="landing-title">
+          <div className="min-w-0">
+            <h1 id="landing-title">Estimate and reduce your LLM costs</h1>
+            <p className="hero-description">See what you spend today and what you could save with different models, prompt caching, and batch pricing.</p>
+            <a className="hero-cta mt-6" href="#calculator">Calculate my costs <span aria-hidden="true">↓</span></a>
+          </div>
+          <div className="hero-overview">
+            <h2>What your estimate shows</h2>
+            <dl>
+              <div><dt>Current spend</dt><dd>Monthly cost at published rates</dd></div>
+              <div><dt>Model options</dt><dd>Alternatives for your task and quality needs</dd></div>
+              <div><dt>Projected savings</dt><dd>Monthly and annual estimates by lever</dd></div>
+            </dl>
+          </div>
         </section>
         <section id="calculator">
-          <h2 id="workload-heading" tabIndex={-1}>Workload input</h2>
-          <p>Your draft is saved in this browser and restored when you reload.</p>
-          <Intake capacity={submitting ? 0 : maxWorkloads - rows.length + Number(rows.length === 1 && isUntouched(rows[0]))}
-            onApply={applySuggestions} />
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 id="workload-heading" tabIndex={-1}>Your workloads</h2>
+              <p className="mt-2 text-stone-600">Enter details manually, describe a workload, or import usage. Your draft stays in this browser.</p>
+            </div>
+            <span className="rounded-full bg-brand-50 px-3 py-1 text-sm font-semibold text-brand-900">{rows.length} {rows.length === 1 ? 'workload' : 'workloads'}</span>
+          </div>
+          <div className="mt-6 grid items-start gap-4 lg:grid-cols-2">
+            <Intake capacity={submitting ? 0 : maxWorkloads - rows.length + Number(rows.length === 1 && isUntouched(rows[0]))}
+              onApply={applySuggestions} />
+            <UsageImport capacity={submitting ? 0 : maxWorkloads - rows.length + Number(rows.length === 1 && isUntouched(rows[0]))}
+              onImport={applySuggestions} />
+          </div>
           {reviewNotice && <p role="status">{reviewNotice}</p>}
           {catalog && <p className="field-note">Model catalog checked {catalog.checkedOn}.</p>}
           {!catalog && (
@@ -179,9 +200,9 @@ export default function App() {
               const provider = catalog?.providers.find(item => item.id === row.provider);
               const model = provider?.models.find(item => item.id === row.model);
               return (
-                <fieldset key={row.id} disabled={submitting}>
+                <fieldset key={row.id} className="workload-fields" disabled={submitting}>
                   <legend>Workload {index + 1}</legend>
-                  <div className="grid">
+                  <div className="field-grid">
                     <label>
                       {fieldLabel(row, 'provider', 'Current provider')}
                       <select required disabled={!catalog} value={row.provider} onChange={event => update(row.id, 'provider', event.target.value)}>
@@ -239,7 +260,7 @@ export default function App() {
                 onClick={() => replaceRows(current => current.length < maxWorkloads ? [...current, blank()] : current)}>
                 + Add workload
               </button>
-              <button disabled={!catalog || submitting}>Calculate costs</button>
+              <button disabled={!catalog || submitting}>{submitting ? 'Calculating…' : 'Calculate costs'}</button>
             </div>
           </form>
           {storageError && <p role="alert">Your browser could not save this draft.</p>}

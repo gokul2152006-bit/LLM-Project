@@ -1,5 +1,7 @@
 # Task quality tiers
 
+Use these tiers to shortlist models. Evaluate a candidate against representative prompts before switching production traffic. The cited benchmarks and provider documentation inform placements, and there is no single benchmark that measures all six tasks under the same conditions.
+
 The engine uses **F** (frontier), **M** (balanced), **B** (basic), or **—** (insufficient evidence) for each task. Must stay frontier requires F. Good enough is fine requires M or F. Cheapest that works requires at least B. These are conservative screening judgments based on the cited evidence and intended use. Broad benchmarks proxy for chat, summarisation and grounded answering where model-specific task evaluations are scarce. Coding and agentic placements weigh published tool-use and coding evidence more heavily.
 
 | Model | Chat | Classification / extraction | Summarisation | Code generation | RAG / Q&A | Agentic / multi-step | Evidence and judgment |

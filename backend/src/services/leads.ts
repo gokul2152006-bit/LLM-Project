@@ -6,6 +6,8 @@ import {estimate} from './costEngine.js';
 import {incrementQuota} from './intakeQuota.js';
 import {findPublicReport} from './publicReports.js';
 import type {Interest} from './resultsInterest.js';
+import {initialPriceWatch} from './priceWatch.js';
+import type {PriceWatch} from './priceWatch.js';
 
 export const leadInput = z.object({
   submissionId: z.string().uuid().transform(id => id.toLowerCase()),
@@ -15,18 +17,20 @@ export const leadInput = z.object({
   role: z.string().trim().min(1).max(100).optional(),
   spendBand: z.enum(['under-100', '100-999', '1000-9999', '10000-plus']).optional(),
   sharedReportId: z.string().uuid().transform(id => id.toLowerCase()).optional(),
+  priceAlerts: z.boolean().optional(),
   workloads: workloadsSchema,
 }).strict();
 
 export type LeadInput = z.infer<typeof leadInput>;
 export type Report = Omit<ReturnType<typeof estimate>, 'followUp'> & {followUp: {kind: 'none'}};
-type Lead = Omit<LeadInput, 'submissionId' | 'workloads'> & {
+export type Lead = Omit<LeadInput, 'submissionId' | 'workloads'> & {
   _id: string;
   reportId: string;
   fingerprint: string;
   report: Report;
   createdAt: Date;
   emailAcceptedAt?: Date;
+  priceWatch?: PriceWatch;
 };
 
 const indexes = new WeakMap<object, Promise<unknown>>();
@@ -36,6 +40,10 @@ function collection() {
   const {db, readyState} = mongoose.connection;
   if (!db || readyState !== 1) throw new Error('Lead storage unavailable');
   return {db, leads: db.collection<Lead>('tokenwise_leads')};
+}
+
+export function leadCollection() {
+  return collection().leads;
 }
 
 export async function reserveLead(ip: string) {
@@ -62,6 +70,7 @@ export async function storeLead(input: LeadInput, report: Report) {
   const fingerprint = createHash('sha256').update(JSON.stringify({contact, workloads})).digest('hex');
   const lead: Lead = {
     ...contact, _id: submissionId, reportId: randomUUID(), fingerprint, report, createdAt: new Date(),
+    priceWatch: initialPriceWatch(input, report),
   };
   try {
     await leads.updateOne({_id: submissionId}, {$setOnInsert: lead}, {upsert: true, writeConcern: {w: 'majority'}, maxTimeMS: 3000});

@@ -10,11 +10,21 @@ type Props = {
   reportIdForEmail: () => Promise<string | undefined>;
   onSaved: (path: string) => void;
 };
-type Receipt = {reportPath: string; emailStatus: 'accepted' | 'not-configured' | 'failed'};
+const emailMessages = {
+  accepted: 'Resend accepted your report email.',
+  'not-configured': 'Email delivery needs server configuration. Your report link is ready below.',
+  'sender-unverified': 'Resend rejected the sender domain. Set EMAIL_FROM to an address on a verified Resend domain, then retry.',
+  'test-recipient-only': 'The Resend test sender can only email the address on your Resend account. Configure a verified sender to email other recipients.',
+  'provider-restricted': 'Resend rejected the email credentials or sending permissions. Check the server API key and its allowed sending domain, then retry.',
+  'provider-rate-limited': 'Resend is limiting email sends. Open your report below or retry later.',
+  failed: 'The report is ready. Email delivery could not be confirmed.',
+};
+type Receipt = {reportPath: string; emailStatus: keyof typeof emailMessages; priceAlertsSubscribed?: boolean};
 
 export default function ReportLeadForm({kind, workloads, action, reportIdForEmail, onSaved}: Props) {
   const [details, setDetails] = useState({email: '', company: '', role: '', spendBand: ''});
   const [pending, setPending] = useState(false);
+  const [priceAlerts, setPriceAlerts] = useState(false);
   const [receipt, setReceipt] = useState<Receipt>();
   const [error, setError] = useState('');
   const submission = useRef<{id: string; reportId: Promise<string | undefined>} | undefined>(undefined);
@@ -46,6 +56,7 @@ export default function ReportLeadForm({kind, workloads, action, reportIdForEmai
           company: details.company.trim() || undefined,
           role: details.role.trim() || undefined,
           spendBand: details.spendBand || undefined,
+          priceAlerts: priceAlerts || undefined,
         }),
         signal: AbortSignal.timeout(20000),
       });
@@ -70,16 +81,16 @@ export default function ReportLeadForm({kind, workloads, action, reportIdForEmai
           <div ref={confirmation} tabIndex={-1} className="results-confirmation" role="status">
             <p>{kind === 'meterline-call' ? 'Call request and report saved.' : kind === 'price-drop'
               ? 'Price-drop signup and report saved.' : 'Report saved.'}{' '}
-              {receipt.emailStatus === 'accepted' ? 'The email provider accepted your report email.'
-                : receipt.emailStatus === 'not-configured' ? 'Email delivery needs server configuration. Your report link is ready, and you can retry email from this page once delivery is enabled.'
-                  : 'The report is ready. Email delivery could not be confirmed.'}</p>
+              {emailMessages[receipt.emailStatus] ?? emailMessages.failed}</p>
             <a className="results-cta-link" href={receipt.reportPath}>Open saved report</a>
+            {receipt.priceAlertsSubscribed === true && <p>Price alerts are on for this report.</p>}
+            {receipt.priceAlertsSubscribed === false && <p>Price alerts need a fully priced estimate.</p>}
           </div>
           {receipt.emailStatus !== 'accepted' && <button disabled={pending}>{pending ? 'Sending…' : 'Retry the report email'}</button>}
         </>
       ) : (
         <>
-          <div className="grid">
+          <div className="field-grid">
             <label>Email address<input type="email" autoComplete="email" maxLength={254} required
               value={details.email} disabled={pending} onChange={event => update('email', event.target.value)} /></label>
             <label>Company (optional)<input autoComplete="organization" maxLength={100}
@@ -96,6 +107,8 @@ export default function ReportLeadForm({kind, workloads, action, reportIdForEmai
             </select></label>
           </div>
           <p className="results-booking-note">Anyone with the link can view the saved estimate. Your contact details stay private.</p>
+          {kind !== 'price-drop' && <label className="alert-opt-in"><input type="checkbox" checked={priceAlerts} disabled={pending}
+            onChange={event => { submission.current = undefined; setPriceAlerts(event.target.checked); }} /> Email me when pricing changes my estimated savings</label>}
           <button disabled={pending}>{pending ? 'Saving…' : action}</button>
         </>
       )}

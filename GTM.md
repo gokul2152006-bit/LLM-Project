@@ -1,3 +1,13 @@
-# GTM — working template
+# Go-to-market
 
-Write 300–700 words: exact role/stage, trigger/search, specific communities/newsletters/Discord/X, first 100 users in 30 days unpaid, Meterline-only channel, week-one metrics.
+The target is the engineering lead at a seed-stage B2B SaaS company with five to fifteen engineers. They own the API invoice alongside product delivery and have at least one customer-facing workflow already in production. The strongest initial fit is a support automation product running chat plus background extraction or tagging. The lead can estimate traffic from logs but typically has limited time to build and maintain a pricing spreadsheet.
+
+The moment is the first invoice that materially exceeds the production forecast. A new customer, a longer system prompt, or a retry-heavy workflow pushed costs up. They search for “LLM API cost calculator,” “prompt caching savings calculator,” or “batch API pricing for support tickets.” The landing page should answer that question immediately. The report should give them something they can send to a cofounder or finance lead, with rate links and assumptions visible.
+
+Start with Hacker News Show HN, the Latent Space Discord, AI Engineer community discussions, and the SaaS and LLM engineering conversations on r/LocalLLaMA. Use specific posts about bills, provider migrations, or batch processing as a relevance filter. Follow each community’s rules and join threads where a worked example answers an actual question. Latent Space and The Pragmatic Engineer are useful places to observe how this audience discusses costs. Newsletter inclusion is upside, since an issue and placement are outside our control.
+
+For the first 30 days, aim for 100 distinct users who complete a priced report. In week one, share a reproducible example of a 40,000-chat support bot and a nightly ticket-tagging workload. Offer to walk through the first ten reports with engineers who are already discussing costs. In weeks two and three, publish a caching walkthrough and a batch-versus-routing example. Aim for 45 report completions from community posts and relevant replies. For direct outreach, contact 50 engineering leads with a specific cost question based on their public technical writing. Aim for 25 completions from those conversations and follow-ups.
+
+Meterline has one distribution route that a generic calculator lacks. Its capacity or routing contacts can include the report in existing account reviews using customer-approved usage totals. Aim for the remaining 30 completions from those introductions, subject to Meterline having enough eligible accounts and permission to contact them. Record channel attribution at report creation and deduplicate by a privacy-preserving browser identifier.
+
+A good first week is 25 priced reports, eight reports saved or shared, and two qualified call bookings. Review how many visitors abandon token entry and read the explanations before the call. If qualified reports trail volume, revisit the target audience and acquisition message before increasing outreach.

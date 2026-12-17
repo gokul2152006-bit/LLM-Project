@@ -1,5 +1,6 @@
 import {useRef, useState} from 'react';
 import ResultsFollowUp from './ResultsFollowUp';
+import SpotCheck from './SpotCheck';
 import type {FollowUp} from './ResultsFollowUp';
 import type {Workloads} from './ReportLeadForm';
 import ShareEstimate from './ShareEstimate';
@@ -191,6 +192,11 @@ export default function CostEstimate({result, onEdit, workloads}: {result: Estim
             </>
           )}
           {line.status === 'unpriced' && <p>{line.reason}</p>}
+          {workloads?.[line.line - 1] && (
+            <SpotCheck workload={workloads[line.line - 1]} lineNumber={line.line}
+              alternative={line.status === 'priced' ? (line.pricedModels.find(model => model.model !== line.current.id)
+                ?? line.alternatives.downgrade)?.name : undefined} />
+          )}
           <h4>Top model options by monthly list cost</h4>
           {line.options.length ? (
             <div className="estimate-table-wrap">
@@ -212,9 +218,11 @@ export default function CostEstimate({result, onEdit, workloads}: {result: Estim
           ) : <p>No priced model meets the selected tier and token limits.</p>}
         </article>
       ))}
-      <h3>How the levers are applied</h3>
-      <ol>{result.order.map(step => <li key={step}>{step}</li>)}</ol>
-      <p className="field-note">Estimates use the supplied average tokens per request, including billed reasoning tokens where applicable. Quality tiers are screening judgments based on public evidence. Verify recommendations on your own examples.</p>
+      <details>
+        <summary>How the levers are applied</summary>
+        <ol>{result.order.map(step => <li key={step}>{step}</li>)}</ol>
+        <p className="field-note mt-3">Estimates use the supplied average tokens per request, including billed reasoning tokens where applicable. Quality tiers are screening judgments based on public evidence. Verify recommendations on your own examples.</p>
+      </details>
     </section>
   );
 }

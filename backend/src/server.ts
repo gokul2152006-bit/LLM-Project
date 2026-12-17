@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import mongoose from 'mongoose';
 import {app} from './app.js';
+import {startPriceAlerts} from './services/priceAlerts.js';
 
 const port = Number(process.env.PORT || 5002);
 
@@ -14,6 +15,7 @@ async function start() {
 
   const server = app.listen(port, '127.0.0.1', () => {
     console.log(`API listening at http://localhost:${port}`);
+    startPriceAlerts();
     if (process.env.EMAIL_ENABLED === 'true') {
       const missing = ['EMAIL_FROM', 'RESEND_API_KEY', 'PUBLIC_APP_URL'].filter(name => !process.env[name]?.trim());
       if (missing.length) console.warn(`Report email requires these backend settings: ${missing.join(', ')}`);
