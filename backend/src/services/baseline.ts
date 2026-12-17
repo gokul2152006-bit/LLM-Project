@@ -1,0 +1,1 @@
+export function baseline(requests:number,inputTokens:number,outputTokens:number,inputPrice:number,outputPrice:number){if([requests,inputTokens,outputTokens,inputPrice,outputPrice].some(x=>!Number.isFinite(x)||x<0))throw new Error('Invalid cost input');return requests*(inputTokens*inputPrice+outputTokens*outputPrice)/1_000_000;}

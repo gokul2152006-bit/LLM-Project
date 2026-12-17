@@ -1,0 +1,29 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "TokenWise: Backend",
+      "type": "npm",
+      "script": "dev",
+      "path": "backend",
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": {"panel": "dedicated", "group": "tokenwise"}
+    },
+    {
+      "label": "TokenWise: Frontend",
+      "type": "npm",
+      "script": "dev",
+      "path": "frontend",
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": {"panel": "dedicated", "group": "tokenwise"}
+    },
+    {
+      "label": "TokenWise: Start",
+      "dependsOn": ["TokenWise: Backend", "TokenWise: Frontend"],
+      "dependsOrder": "parallel",
+      "problemMatcher": []
+    }
+  ]
+}
