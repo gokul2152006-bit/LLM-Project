@@ -1,64 +1,42 @@
 # Build log
 
-The visible Git history contains four commits on one date, 2026-12-17. Use the evidence below when filling in the corresponding assignment day. Record earlier work from your own dated records. Use 0 hours only for an actual day off and give its reason.
+cal## Day number unverified — 2026-12-17
 
-## Verified activity on 2026-12-17
+**Hours worked:** Unverified.
 
-- `52fe9f6` records the initial repository snapshot with workload entry, intake, cost calculation, reports, and tests.
-- `4d30e6a` records UI and bonus-feature changes, submission documents, and screenshots.
-- `3b6d0ff` records the Vercel frontend rewrites and Express deployment setup, including compiling the report stylesheet at build time.
-- `27176c7` records the production URL, demo MP4, and backend connection diagnostics.
+**Shipped today:** Deployed the Vite frontend and Express backend to Vercel. Verified the production calculator with a sample workload, published the demo video, and added both links to the README.
 
-**Hours worked:** Unverified. Git records commit dates and times, but elapsed work hours require a separate record.
+**Learned:** The backend built successfully on Vercel but failed at runtime because its native CSS dependency was missing. Compiling the report stylesheet during the build restored the stylesheet endpoint in production.
 
-**Shipped today:** Deployed the Vite frontend and Express backend to Vercel, verified a sample estimate, and published the demo MP4. Updated submission documentation and added the public URL to the README.
+**Stuck on:** The production API responded, but MongoDB was unreachable from Vercel. I could verify manual estimation while saved reports and report email remained blocked.
 
-**Learned:** The Vercel runtime could not load the native CSS dependency used by the report route. Compiling the stylesheet during the build restored the production report stylesheet endpoint.
+**Tomorrow:** Connect the production database and test AI intake, report creation, sharing, and email delivery separately.
 
-**Stuck on:** The deployed API responded, but MongoDB remained unreachable. This blocked live verification of saved reports and report email.
+Git evidence — `52fe9f6` initial project snapshot, `4d30e6a` UI and documentation updates, `3b6d0ff` Vercel setup, `27176c7` production links and demo video.
 
-**Tomorrow:** Restore the production MongoDB connection, verify report sharing and email, and collect customer feedback on the deployed calculator.
+## Day number unverified — 2026-12-18
 
-The assignment day number for this date is unverified.
+**Hours worked:** Unverified.
 
-## Day 1 — YYYY-MM-DD
-**Hours worked:** Pending
-**Shipped today:** Pending
-**Learned:** Pending
-**Stuck on:** Pending
-**Tomorrow:** Pending
+**Shipped today:** Verified that MongoDB was connected on Vercel. A sample AI intake request extracted 40,000 monthly requests and left unspecified token counts blank for review. Created a report with synthetic data and opened its public URL successfully. Published the TokenWise browser-tab icon and reran the 48 backend tests.
 
-## Day 2 — YYYY-MM-DD
-**Hours worked:** Pending
-**Shipped today:** Pending
-**Learned:** Pending
-**Stuck on:** Pending
-**Tomorrow:** Pending
+**Learned:** The project loads production credentials from Vercel. Verifying the health endpoint, AI intake, and report creation separately made it clear when the database and Gemini configuration were working.
 
-## Day 3 — YYYY-MM-DD
-**Hours worked:** Pending
-**Shipped today:** Pending
-**Learned:** Pending
-**Stuck on:** Pending
-**Tomorrow:** Pending
+**Stuck on:** I verified that the Resend variables were present and redeployed the backend. Delivery to a recipient inbox remained unverified.
 
-## Day 4 — YYYY-MM-DD
-**Hours worked:** Pending
-**Shipped today:** Pending
-**Learned:** Pending
-**Stuck on:** Pending
-**Tomorrow:** Pending
+**Tomorrow:** Verify that a report email reaches a test inbox and its link opens the saved report. Record customer feedback and complete the remaining dated entries from the assignment work record.
 
-## Day 5 — YYYY-MM-DD
-**Hours worked:** Pending
-**Shipped today:** Pending
-**Learned:** Pending
-**Stuck on:** Pending
-**Tomorrow:** Pending
+Git evidence — `d115544` favicon and submission document updates. Production API and test results support the verification listed above.
 
-## Day 6 — YYYY-MM-DD
-**Hours worked:** Pending
-**Shipped today:** Pending
-**Learned:** Pending
-**Stuck on:** Pending
-**Tomorrow:** Pending
+## Six-day record status
+
+The repository shows five commits across these two dates. The assignment start date, actual hours, and remaining daily activity have not been verified. Once those records are available, place the dated entries above in their correct assignment-day positions and fill the remaining days using the PDF's format below. Record zero hours only for an actual day off and include the reason.
+
+```markdown
+## Day N — YYYY-MM-DD
+**Hours worked:** X
+**Shipped today:** ...
+**Learned:** ...
+**Stuck on:** ...
+**Tomorrow:** ...
+```

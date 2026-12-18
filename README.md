@@ -20,10 +20,16 @@ Use Node.js 22 LTS and npm. From the repository root on Windows:
 ```powershell
 npm ci --prefix backend
 npm ci --prefix frontend
-Copy-Item backend/.env.example backend/.env
+if (!(Test-Path backend/.env)) {
+  Copy-Item backend/.env.example backend/.env
+}
 ```
 
 Start `npm run dev --prefix backend` and `npm run dev --prefix frontend` in separate terminals. Open [TokenWise locally](http://localhost:5174). The manual estimator works without provider keys or MongoDB. MongoDB is needed for persisted reports, leads, and shared abuse counters. Keep the environment file local.
+
+In VS Code, you can run both services through **Tasks → Run Task → TokenWise: Start** after installing dependencies. The backend defaults to port 5002 unless `PORT` is set in `backend/.env`. Verify the frontend proxy at [local API health](http://localhost:5174/api/health). For the manual calculator, an `ok` status with `database: "not connected"` is expected if MongoDB is left unconfigured.
+
+Run `npm test --prefix backend` for the automated tests. Both apps also support `npm run lint`, `npm run typecheck`, and `npm run build` with the appropriate `--prefix backend` or `--prefix frontend`.
 
 ### Environment variables
 
@@ -46,6 +52,8 @@ Set these in the backend environment. See [the example file](backend/.env.exampl
 Create two Vercel projects with root directories `backend` and `frontend`. The backend uses the Express preset and exports its serverless entry from `backend/app.mjs`. The frontend uses Vite and forwards API, report, and unsubscribe requests to the HTTPS origin in its `TOKENWISE_API_ORIGIN` project variable.
 
 Set the backend's MongoDB and provider variables in Vercel's project environment. Set `PUBLIC_APP_URL` to the frontend production origin so report links use the public website. Deploy again after changing project settings. Verify `/api/health` and `/api/models` through the frontend origin, then create a report and exercise the email flow.
+
+For a CLI deployment, run `npx vercel deploy --prod` from `backend` first. From `frontend`, set `$env:TOKENWISE_API_ORIGIN = 'https://your-backend.vercel.app'` in PowerShell before running `npx vercel deploy --prod`. This supplies the backend origin when the CLI evaluates `frontend/vercel.ts` locally.
 
 The local price-alert timer requires a long-lived server process. Vercel's request-driven entry does not start that timer. Scheduled price-change emails require a separate scheduled job.
 
